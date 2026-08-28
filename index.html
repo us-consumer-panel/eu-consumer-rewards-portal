@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verbraucher-Umfrage | Edeka Einkaufsgutschein Insight Portal</title>
+  <style>
+    /* RESET & BASE STYLES */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #060b19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ADVANCED ANIMATED SAPPHIRE BACKGROUND */
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #060b19 0%, #0b1736 35%, #0284c7 70%, #030712 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 18s ease infinite;
+      z-index: -2;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* FLOATING GLOW SPHERES */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      z-index: -1;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .glow-orb-1 {
+      width: 380px;
+      height: 380px;
+      background: #2563eb;
+      top: -100px;
+      left: -100px;
+    }
+
+    .glow-orb-2 {
+      width: 320px;
+      height: 320px;
+      background: #0284c7;
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 50px) scale(1.15); }
+    }
+
+    /* LIVE STATUS BAR */
+    .status-bar {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* CONTAINER & GLASS CARD */
+    .main-wrapper {
+      width: 100%;
+      max-width: 680px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(2, 132, 199, 0.15);
+      border-radius: 24px;
+      padding: 32px 24px;
+      backdrop-filter: blur(16px);
+      text-align: center;
+      position: relative;
+    }
+
+    /* ANIMATED TYPOGRAPHY */
+    .headline {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 50%, #93c5fd 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textGlow 4s linear infinite;
+    }
+
+    @keyframes textGlow {
+      0% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+      100% { background-position: 0% center; }
+    }
+
+    .subheadline {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* METALLIC VECTOR VOUCHER CONTAINER */
+    .voucher-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto 24px auto;
+      perspective: 1000px;
+    }
+
+    .voucher-card {
+      width: 100%;
+      height: 230px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 15px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      animation: cardFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes cardFloat {
+      0% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); }
+      100% { transform: translateY(-8px) rotateX(-2deg) rotateY(2deg); }
+    }
+
+    .voucher-card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 45%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 55%
+      );
+      animation: hologramShine 5s infinite;
+    }
+
+    @keyframes hologramShine {
+      0% { transform: translateY(-100%) rotate(45deg); }
+      100% { transform: translateY(100%) rotate(45deg); }
+    }
+
+    .voucher-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: #0284c7;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #ffffff;
+      font-size: 1.1rem;
+      box-shadow: 0 0 10px rgba(2, 132, 199, 0.6);
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .val-badge {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #38bdf8;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .voucher-body {
+      z-index: 2;
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    .voucher-amount {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+      line-height: 1;
+    }
+
+    .voucher-tag {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .voucher-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 2;
+    }
+
+    .heart-motto {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .heart-motto svg {
+      fill: #e11d48;
+      width: 18px;
+      height: 18px;
+    }
+
+    .serial-no {
+      font-family: monospace;
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    /* PROGRESS STEP BAR */
+    .progress-box {
+      margin-bottom: 24px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 33%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .step-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* INTERACTIVE SURVEY STEPS */
+    .survey-step {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .survey-step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 18px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #f1f5f9;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    .option-btn:hover {
+      background: rgba(2, 132, 199, 0.3);
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(2, 132, 199, 0.3);
+    }
+
+    /* ANIMATED LOADER */
+    .loader-box {
+      padding: 20px 0;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(56, 189, 248, 0.2);
+      border-top: 4px solid #38bdf8;
+      border-radius: 50%;
+      margin: 0 auto 16px auto;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loader-status {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    /* FINAL CTA STAGE */
+    .cta-btn {
+      display: inline-block;
+      width: 100%;
+      background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 18px 24px;
+      border-radius: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 25px rgba(2, 132, 199, 0.6);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      animation: pulseCta 2s infinite;
+    }
+
+    @keyframes pulseCta {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      70% { box-shadow: 0 0 0 16px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.02);
+      background: linear-gradient(90deg, #0369a1 0%, #1d4ed8 100%);
+    }
+
+    .compliance-disclosure {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+
+    /* LEGAL FOOTER */
+    footer {
+      margin-top: auto;
+      width: 100%;
+      padding: 24px 20px;
+      background: rgba(3, 7, 18, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .footer-links {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    .footer-links a:hover {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LIVE STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    Verifizierte DACH-Verbraucherumfrage &bull; Status: Portal Aktiviert
+  </div>
+
+  <div class="bg-gradient"></div>
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+
+  <div class="main-wrapper">
+    <div class="glass-card">
+      
+      <h1 class="headline">Edeka Einkaufsgutschein Insight 2026</h1>
+      <p class="subheadline">Nehmen Sie an unserer kurzen Verbraucherumfrage teil, um sich für die Qualifikationsphase eines 250€ Edeka Einkaufsgutscheins zu registrieren.</p>
+
+      <!-- METALLIC VECTOR VOUCHER CARD -->
+      <div class="voucher-container">
+        <div class="voucher-card">
+          <div class="voucher-header">
+            <div class="brand-badge">
+              <div class="brand-icon">E</div>
+              <span class="brand-title">EDEKA</span>
+            </div>
+            <div class="val-badge">Aktion 2026</div>
+          </div>
+          <div class="voucher-body">
+            <div class="voucher-amount">250 €</div>
+            <div class="voucher-tag">Einkaufsgutschein</div>
+          </div>
+          <div class="voucher-footer">
+            <div class="heart-motto">
+              <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Mit Liebe schenken.
+            </div>
+            <div class="serial-no">ID: EDK-250-2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS STEP BAR -->
+      <div class="progress-box">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div class="step-text">
+          <span id="stepLabel">Schritt 1 von 3</span>
+          <span id="percentLabel">33%</span>
+        </div>
+      </div>
+
+      <!-- SURVEY STEP 1 -->
+      <div class="survey-step active" id="step1">
+        <div class="question-title">Wie oft kaufen Sie bei EDEKA ein?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="nextStep(2, 66)">Mehrmals pro Woche</button>
+          <button class="option-btn" onclick="nextStep(2, 66)">Einmal pro Woche</button>
+          <button class="option-btn" onclick="nextStep(2, 66)">Monatlich</button>
+          <button class="option-btn" onclick="nextStep(2, 66)">Selten / Erstkunde</button>
+        </div>
+      </div>
+
+      <!-- SURVEY STEP 2 -->
+      <div class="survey-step" id="step2">
+        <div class="question-title">Welche Produktkategorie ist Ihnen bei Lebensmittelgeschäften am wichtigsten?</div>
+        <div class="option-grid">
+          <button class="option-btn" onclick="nextStep(3, 100)">Frische & Bio-Produkte</button>
+          <button class="option-btn" onclick="nextStep(3, 100)">Regionale Angebote</button>
+          <button class="option-btn" onclick="nextStep(3, 100)">Vielfalt & Eigenmarken</button>
+          <button class="option-btn" onclick="nextStep(3, 100)">Günstige Preise</button>
+        </div>
+      </div>
+
+      <!-- SURVEY STEP 3: LOADING -->
+      <div class="survey-step" id="step3">
+        <div class="loader-box">
+          <div class="spinner"></div>
+          <div class="loader-status" id="loaderText">Antworten werden überprüft...</div>
+        </div>
+      </div>
+
+      <!-- SURVEY STEP 4: FINAL CTA -->
+      <div class="survey-step" id="step4">
+        <div class="question-title" style="color: #38bdf8;">Qualifikation Erfolgreich!</div>
+        <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 20px;">
+          Ihre Angaben wurden erfolgreich erfasst. Klicken Sie auf den folgenden Button, um Ihre Teilnahme im Partnerportal abzuschließen.
+        </p>
+        
+        <a href="https://app.trcefy.com/click?pid=2&offer_id=19137&sub2=u809667&sub5=Kajol" class="cta-btn" target="_blank" rel="noopener">
+          Jetzt Teilnahme Abschliessen
+        </a>
+
+        <div class="compliance-disclosure">
+          *Hinweis: Die Teilnahme erfordert den Abschluss der angegebenen Partner-Deals zur Qualifikation für die Prämien-Teilnahme.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEGAL COMPLIANT FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="#">Datenschutz</a> &bull;
+      <a href="#">Nutzungsbedingungen</a> &bull;
+      <a href="#">Impressum</a> &bull;
+      <a href="#">Sponsoren-Aktionen</a>
+    </div>
+    <p>
+      Haftungsausschluss: Diese Webseite steht in keiner direkten Verbindung mit der EDEKA ZENTRALE Stiftung & Co. KG oder deren Tochtergesellschaften. Marken und Logos sind Eigentum der jeweiligen Inhaber. Die Teilnahme an der Verbraucherstudie erfordert das Ausfüllen erforderlicher Partnerangebote (Deals), um sich für Prämien-Qualifikationen zu qualifizieren. FTC-Compliance-Hinweis: Diese Seite dient als Marketing-Portal für Marktforschungspartner.
+    </p>
+  </footer>
+
+  <script>
+    function nextStep(stepNumber, progressPercent) {
+      // Hide all steps
+      document.querySelectorAll('.survey-step').forEach(el => el.classList.remove('active'));
+      
+      // Update progress bar
+      document.getElementById('progressBar').style.width = progressPercent + '%';
+      document.getElementById('percentLabel').innerText = progressPercent + '%';
+
+      if (stepNumber === 2) {
+        document.getElementById('step2').classList.add('active');
+        document.getElementById('stepLabel').innerText = 'Schritt 2 von 3';
+      } else if (stepNumber === 3) {
+        document.getElementById('step3').classList.add('active');
+        document.getElementById('stepLabel').innerText = 'Überprüfung...';
+
+        // Animated loader sequence
+        setTimeout(() => {
+          document.getElementById('loaderText').innerText = 'Verfügbare Partner-Angebote werden ermittelt...';
+        }, 1200);
+
+        setTimeout(() => {
+          document.querySelectorAll('.survey-step').forEach(el => el.classList.remove('active'));
+          document.getElementById('step4').classList.add('active');
+          document.getElementById('stepLabel').innerText = 'Abgeschlossen';
+        }, 2600);
+      }
+    }
+  </script>
+</body>
+</html>
